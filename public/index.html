@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Video Downloader - No Watermark HD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #121212;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #1e1e1e;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 0.5rem;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #ff0050, #00f2ea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p { margin-bottom: 1.5rem; color: #aaa; }
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+    input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #2a2a2a;
+      color: #fff;
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.8rem 1.5rem;
+      background: #ff0050;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #e60047; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #result {
+      margin-top: 1.5rem;
+      text-align: left;
+    }
+    .video-preview {
+      background: #2a2a2a;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .video-preview video {
+      width: 100%;
+      border-radius: 6px;
+      max-height: 300px;
+      background: #000;
+    }
+    .download-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      width: 100%;
+      text-align: center;
+      background: #00f2ea;
+      color: #000;
+      text-decoration: none;
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .download-btn:hover { background: #00d4cc; }
+    .error { color: #ff4d4d; margin-top: 1rem; }
+    .loading { margin-top: 1rem; color: #aaa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>TikTok Downloader</h1>
+    <p>Paste a video link, download without watermark in HD</p>
+    <div class="input-group">
+      <input type="text" id="urlInput" placeholder="https://www.tiktok.com/@user/video/..." />
+      <button id="fetchBtn">Get Video</button>
+    </div>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const input = document.getElementById('urlInput');
+    const btn = document.getElementById('fetchBtn');
+    const resultDiv = document.getElementById('result');
+
+    btn.addEventListener('click', async () => {
+      const url = input.value.trim();
+      if (!url) return alert('Please enter a TikTok video URL');
+
+      // Basic URL validation
+      if (!url.includes('tiktok.com')) {
+        resultDiv.innerHTML = '<p class="error">Invalid TikTok URL</p>';
+        return;
+      }
+
+      btn.disabled = true;
+      resultDiv.innerHTML = '<p class="loading">Fetching video...</p>';
+
+      try {
+        // Call our backend proxy
+        const response = await fetch(`/api/download?url=${encodeURIComponent(url)}`);
+        const data = await response.json();
+
+        if (data.error) {
+          resultDiv.innerHTML = `<p class="error">${data.error}</p>`;
+        } else {
+          const { title, hdplay, play } = data;
+          const downloadUrl = hdplay || play; // prefer HD, fallback to normal no-watermark
+          const filename = title ? title.replace(/[^a-z0-9]/gi, '_').substring(0, 50) : 'tiktok_video';
+
+          resultDiv.innerHTML = `
+            <div class="video-preview">
+              <p><strong>${title || 'TikTok Video'}</strong></p>
+              <video controls src="${downloadUrl}"></video>
+              <a class="download-btn" href="${downloadUrl}" download="${filename}.mp4">
+                ⬇ Download HD (No Watermark)
+              </a>
+            </div>
+          `;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = '<p class="error">Something went wrong. Try again later.</p>';
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Allow pressing Enter
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') btn.click();
+    });
+  </script>
+</body>
+</html>
