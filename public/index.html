@@ -129,11 +129,7 @@
         } else {
           const { title, hdplay, play } = data;
           const downloadUrl = hdplay || play; // prefer HD, fallback to normal no-watermark
-          const uniqueSuffix = Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
-          const baseName = title
-            ? title.replace(/[^a-z0-9]/gi, '_').substring(0, 40)
-            : 'tiktok_video';
-          const filename = `${baseName}_${uniqueSuffix}.mp4`;
+          const filename = title ? title.replace(/[^a-z0-9]/gi, '_').substring(0, 50) : 'tiktok_video';
 
           resultDiv.innerHTML = `
             <div class="video-preview">
